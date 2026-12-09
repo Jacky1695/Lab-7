@@ -113,15 +113,25 @@ localhost	0x0304,0x0303        ← SNI = localhost; client đề xuất TLS 1.3 
 Follow TCP Stream của phiên TLS chỉ ra các byte vô nghĩa. Chữ duy nhất đọc được là `localhost` trong Client Hello, vì SNI được gửi dạng rõ.
 
 **Nhận xét:**
-1. Gói `Client Hello` được Wireshark ghi là `TLSv1.2` ở cột Protocol, vì để tương thích ngược, trường phiên bản của bản ghi luôn là 1.2. Phiên bản thật nằm trong phần mở rộng `supported_versions` (0x0304). Từ `Server Hello` trở đi Wireshark ghi `TLSv1.3`, khớp với dòng `WELCOME TLSv1.3` mà client nhận được.
+1. Ở cột Protocol, `tshark` ghi gói `Client Hello` là `TLSv1.2`, còn giao diện Wireshark (ảnh bên dưới) ghi `TLSv1.3`. Lý do: để tương thích ngược, trường phiên bản trong bản ghi Client Hello luôn là 0x0303 (1.2); phiên bản thật nằm trong phần mở rộng `supported_versions` (0x0304). `tshark` đọc tệp một lượt nên chỉ dựa vào trường cũ. Wireshark giao diện phân tích cả phiên, thấy server chọn 1.3 nên ghi lại cho đúng. Từ `Server Hello` trở đi cả hai đều ghi `TLSv1.3`, khớp với dòng `WELCOME TLSv1.3` mà client nhận được.
 2. Trong TLS 1.3, ngay sau `Server Hello` thì mọi thứ đều được mã hóa, **kể cả chứng chỉ của server**. Các bản tin `Certificate`, `CertificateVerify`, `Finished` nằm trong 4 bản ghi `Application Data` của gói 16. Muốn thấy chứng chỉ dạng rõ (CN, issuer) thì phải giới hạn client ở TLS 1.2.
 3. TLS không che được **siêu dữ liệu**: địa chỉ IP, cổng, tên máy chủ trong SNI, thời điểm và kích thước gói vẫn quan sát được.
 4. Các stream TCP đầu tiên trong cả hai tệp là những lần client thử kết nối qua IPv6 `::1` (vì `localhost` phân giải ra cả `::1`). Chúng bị từ chối (RST) vì server chỉ nghe ở `127.0.0.1`, nên client tự chuyển sang IPv4. Dữ liệu chat nằm ở stream 5.
 
 ### 3.3 Ảnh chụp Wireshark
-<!-- ![Trước TLS – Follow TCP Stream đọc được nội dung chat](images/lab7_3_wireshark_plain.png) -->
-<!-- ![Sau TLS – danh sách gói chỉ có bắt tay TLS và Application Data](images/lab7_3_wireshark_tls.png) -->
-<!-- ![Sau TLS – Follow TCP Stream chỉ có byte mã hóa](images/lab7_3_wireshark_tls_follow.png) -->
+**Trước TLS: danh sách gói** (bộ lọc `tcp.port==9000 && tcp.len>0`). Ở khung hex của gói 14 đã đọc được `WELCOME PLAIN`.
+![Trước TLS – danh sách gói](images/lab7_3_wireshark_plain_list.png)
+
+**Trước TLS: Follow TCP Stream.** Đọc được toàn bộ hội thoại, kể cả "mật khẩu" `123456`. Chữ đỏ là client gửi, chữ xanh là server gửi.
+![Trước TLS – Follow TCP Stream đọc được nội dung chat](images/lab7_3_wireshark_plain.png)
+
+**Sau TLS: danh sách gói** (bộ lọc `tls`). Có `Client Hello (SNI=localhost)` và `Server Hello`, còn lại toàn bộ là `Application Data`. Trong khung hex của Client Hello, chữ duy nhất đọc được là `localhost`.
+![Sau TLS – danh sách gói chỉ có bắt tay TLS và Application Data](images/lab7_3_wireshark_tls.png)
+
+**Sau TLS: Follow TCP Stream** (cùng stream 5, 2860 byte). Chỉ có byte đã mã hóa; ngoài `localhost` (SNI) không đọc được gì, chuỗi `123456` không xuất hiện.
+![Sau TLS – Follow TCP Stream chỉ có byte mã hóa](images/lab7_3_wireshark_tls_follow.png)
+
+**Kết luận:** cùng một phiên chat, khi không có TLS thì kẻ nghe lén đọc được toàn bộ nội dung; khi có TLS 1.3 thì chỉ còn thấy siêu dữ liệu (IP, cổng, SNI, kích thước, thời điểm). Đáp ứng yêu cầu "Wireshark chỉ thấy bản tin TLS, không đọc được nội dung chat" (PL.3.7).
 
 ## 4. Bước 5 – Phân tích gợi ý của trợ lý AI khi "sửa lỗi chứng chỉ không hợp lệ" – *nhóm điền*
 Cách làm: chạy client với một CA khác (hoặc bỏ `--ca`) để có lỗi thật, rồi hỏi trợ lý AI, ví dụ:

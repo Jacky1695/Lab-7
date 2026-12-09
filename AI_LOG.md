@@ -27,7 +27,7 @@ Theo mẫu Bảng PL.2 (Phụ lục PL.1.4). Giáo trình lưu ý: phần nào k
 
 ## Phần nhóm phải tự làm (AI không làm thay)
 - ~~Chụp ảnh MCP Inspector (Lab 7.2)~~ – đã xong, xem docs/lab7_2_jsonrpc_log.md mục 5.
-- Chụp ảnh Wireshark trước/sau TLS (Lab 7.3), lưu `.pcapng`.
+- ~~Chụp ảnh Wireshark trước/sau TLS (Lab 7.3)~~: đã xong, xem docs/lab7_3_security.md mục 3.
 - Lab 7.3, Bước 5: tự hỏi một trợ lý AI "sửa lỗi chứng chỉ không hợp lệ", dán **nguyên văn** prompt và câu trả lời vào `docs/lab7_3_security.md` mục 4, rồi phân tích.
 - Thử chat với ít nhất 3 client trên các máy khác nhau trong LAN (tạo lại chứng chỉ với `-SanIp <IP máy server>`).
 - Nếu giảng viên cấp khóa API thật: chạy lại Lab 7.1 với dịch vụ thật và bổ sung số đo.

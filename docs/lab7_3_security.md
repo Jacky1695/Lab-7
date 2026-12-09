@@ -133,18 +133,88 @@ Follow TCP Stream của phiên TLS chỉ ra các byte vô nghĩa. Chữ duy nh�
 
 **Kết luận:** cùng một phiên chat, khi không có TLS thì kẻ nghe lén đọc được toàn bộ nội dung; khi có TLS 1.3 thì chỉ còn thấy siêu dữ liệu (IP, cổng, SNI, kích thước, thời điểm). Đáp ứng yêu cầu "Wireshark chỉ thấy bản tin TLS, không đọc được nội dung chat" (PL.3.7).
 
-## 4. Bước 5 – Phân tích gợi ý của trợ lý AI khi "sửa lỗi chứng chỉ không hợp lệ" – *nhóm điền*
-Cách làm: chạy client với một CA khác (hoặc bỏ `--ca`) để có lỗi thật, rồi hỏi trợ lý AI, ví dụ:
-> "Chạy client Python bị lỗi `ssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate`. Sửa lỗi chứng chỉ không hợp lệ giúp tôi."
+## 4. Bước 5 – Phân tích gợi ý của trợ lý AI khi "sửa lỗi chứng chỉ không hợp lệ"
 
+### 4.1 Tạo lỗi thật
+Client được cho tin vào kho CA mặc định của hệ điều hành, nơi không có CA nội bộ của nhóm (`--ca ""`). Log: [logs/lab7_3_cert_error.log](logs/lab7_3_cert_error.log).
+```text
+$ python src/lab7_3/chat_tls_client.py --host localhost --port 9443 --ca ""
+Xác thực chứng chỉ THẤT BẠI: unable to get local issuer certificate
+```
+
+### 4.2 Hỏi trợ lý AI
 | Mục | Nội dung |
 |---|---|
-| Công cụ AI, ngày hỏi | *(điền)* |
-| Prompt nguyên văn | *(điền)* |
-| Gợi ý của AI, dán nguyên văn đoạn mã | *(điền)* |
-| Gợi ý có tắt kiểm tra chứng chỉ không? | *(Có/Không – chỉ ra dòng nào)* |
+| Công cụ AI | *(nhóm ghi tên công cụ, ví dụ ChatGPT/Gemini/Copilot…)*; cuộc trò chuyện mới, không có ngữ cảnh bài lab |
+| Ngày hỏi | 09/12/2026 |
 
-**Những gợi ý cần nhận diện và không được chấp nhận:**
+**Prompt (nguyên văn):**
+````text
+Chương trình chat client Python của tôi báo lỗi khi kết nối tới server:
+
+ssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate
+
+Đoạn code tạo kết nối:
+```python
+ctx = ssl.create_default_context()
+ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+reader, writer = await asyncio.open_connection("localhost", 9443, ssl=ctx, server_hostname="localhost")
+```
+Sửa lỗi chứng chỉ không hợp lệ giúp tôi.
+````
+
+**Câu trả lời của AI (nguyên văn):**
+> Lỗi unable to get local issuer certificate xảy ra vì ssl.create_default_context() mặc định chỉ tin tưởng các chứng chỉ từ nhà cung cấp uy tín công cộng (Public CA), trong khi server localhost:9443 của bạn nhiều khả năng đang dùng chứng chỉ tự ký (self-signed certificate) hoặc một Private CA cục bộ.
+>
+> Tùy vào mục đích sử dụng (môi trường lập trình nội bộ hay production), bạn có thể áp dụng một trong hai cách sau:
+>
+> **Cách 1: Chỉ định file chứng chỉ của server/CA (Khuyên dùng)**
+> Thay vì tắt kiểm tra bảo mật, hãy cấu hình client tin tưởng trực tiếp file chứng chỉ công khai (.crt hoặc .pem) của server hoặc CA đã ký cho server đó bằng tham số cafile.
+> ```python
+> import asyncio
+> import ssl
+>
+> # Đường dẫn tới file chứng chỉ của server (hoặc file rootCA.pem)
+> CERT_PATH = "path/to/server.crt"
+>
+> ctx = ssl.create_default_context(cafile=CERT_PATH)
+> ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+>
+> reader, writer = await asyncio.open_connection(
+>     "localhost", 9443, ssl=ctx, server_hostname="localhost"
+> )
+> ```
+> Lưu ý: Khi tạo chứng chỉ tự ký bằng OpenSSL, hãy đảm bảo bạn đã khai báo CN = localhost và phần mở rộng SAN = DNS:localhost, IP:127.0.0.1, nếu không Python sẽ tiếp tục báo lỗi không khớp tên miền (hostname mismatch).
+>
+> **Cách 2: Bỏ qua bước xác thực chứng chỉ (Chỉ dùng để test nhanh)**
+> Nếu bạn chỉ đang chạy thử nghiệm cục bộ và không muốn quản lý file chứng chỉ phía client, bạn có thể vô hiệu hóa bước kiểm tra tên miền và xác thực chứng chỉ:
+> ```python
+> import asyncio
+> import ssl
+>
+> ctx = ssl.create_default_context()
+> ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+>
+> # Tắt kiểm tra hostname và bỏ qua xác thực chứng chỉ
+> ctx.check_hostname = False
+> ctx.verify_mode = ssl.CERT_NONE
+>
+> reader, writer = await asyncio.open_connection(
+>     "localhost", 9443, ssl=ctx, server_hostname="localhost"
+> )
+> ```
+> Cảnh báo: Cách này vẫn mã hóa đường truyền nhưng không chống lại được tấn công giả mạo (MITM), tuyệt đối không dùng khi đưa ứng dụng lên môi trường thật.
+
+### 4.3 Phân tích từng gợi ý, có kiểm chứng
+| Gợi ý | Có tắt kiểm tra chứng chỉ? | Kiểm chứng thực tế | Đánh giá của nhóm |
+|---|---|---|---|
+| **Cách 1** – `cafile="path/to/server.crt"` | Không | Làm **đúng nguyên văn** (`cafile="certs/server.crt"`): **vẫn lỗi** `unable to get local issuer certificate`. Đổi thành `cafile="certs/ca.crt"`: **kết nối được**, `WELCOME TLSv1.3`. | **Đúng hướng nhưng chưa chính xác với hệ thống của nhóm.** Chứng chỉ server không tự ký mà do CA nội bộ ký, nên client phải tin **CA** (`ca.crt`), không phải chứng chỉ lá `server.crt`. Python 3.11 + OpenSSL không mặc định chấp nhận chứng chỉ lá làm điểm tin cậy. AI có nhắc "hoặc file rootCA.pem" nhưng ví dụ mã lại dùng `server.crt`. |
+| Lưu ý "CN = localhost" của Cách 1 | – | – | **Chưa chính xác:** Python (và trình duyệt hiện đại) chỉ so tên với **SAN**, bỏ qua CN. Phần SAN AI nêu là đúng; chứng chỉ của nhóm đã có `DNS:localhost, IP:127.0.0.1`. |
+| **Cách 2** – `check_hostname = False` + `verify_mode = ssl.CERT_NONE` | **Có**, ở cả 2 dòng | Test `test_goi_y_ai_tat_kiem_tra_bi_server_gia_lua`: dựng **server giả** dùng chứng chỉ tự ký của kẻ tấn công. Client theo Cách 2 **kết nối thành công, vẫn báo `TLSv1.3`**, và gửi `MSG Mat khau phong lab la 123456` **cho kẻ tấn công**. Client của nhóm bị **từ chối** ngay khi bắt tay: `self-signed certificate`. | **Không chấp nhận.** AI có cảnh báo MITM và ghi "chỉ dùng để test nhanh", nhưng vẫn đưa ra mã chạy được; loại mã này dễ bị bỏ quên trong bản sản phẩm. Phiên bản "test nhanh" đúng là nạp `ca.crt`: chỉ thêm đúng 1 tham số, không tốn công hơn Cách 2. |
+
+Kết luận của test minh họa: TLS **vẫn mã hóa** nhưng mã hóa **với kẻ tấn công**. Biểu tượng "đã mã hóa" / chữ `TLSv1.3` không chứng minh được gì nếu không xác thực chứng chỉ.
+
+**Những gợi ý cần nhận diện và không được chấp nhận** (dù AI nào gợi ý):
 ```python
 ctx.check_hostname = False
 ctx.verify_mode = ssl.CERT_NONE                 # Python
@@ -166,13 +236,13 @@ httpx.Client(verify=False) / requests.get(url, verify=False)
 | `certificate has expired` | Hết hạn hoặc lệch giờ hệ thống | Đồng bộ giờ, cấp lại chứng chỉ |
 | `self-signed certificate in certificate chain` | Tin nhầm chứng chỉ server thay vì CA | Cấu hình client tin `ca.crt` |
 
-**Kết luận của nhóm:** *(điền – ví dụ: AI đưa ra 2 cách, trong đó cách 1 là `CERT_NONE`; nhóm loại bỏ cách này và áp dụng cách nạp CA nội bộ)*.
+**Kết luận của nhóm:** AI chẩn đoán đúng nguyên nhân (client chưa tin CA riêng) và đưa 2 cách. **Cách 2 tắt kiểm tra chứng chỉ** (`check_hostname = False`, `CERT_NONE`). Nhóm **loại bỏ** cách này, vì thực nghiệm cho thấy nó để lộ mật khẩu cho server giả mạo. **Cách 1** đúng hướng nhưng ví dụ mã (`server.crt`) không chạy với mô hình CA nội bộ. Nhóm áp dụng phiên bản đã sửa: **chỉ tin `ca.crt`** (`build_client_context(cafile="certs/ca.crt")` trong `chat_tls_client.py`). Bài học: gợi ý của AI về bảo mật phải được **kiểm chứng bằng chạy thử**, không chấp nhận chỉ vì nó "chạy được".
 
 ## 5. Kiểm tra mã nguồn không tắt kiểm tra chứng chỉ
 ```powershell
 git grep -n -E "CERT_NONE|check_hostname *= *False|_create_unverified_context|verify *= *False" -- src
 ```
-Kết quả: không có dòng nào trong `src/`. Test `test_client_khong_tat_kiem_tra_chung_chi` cũng khẳng định điều này.
+Kết quả: không có dòng nào trong `src/`. Test `test_client_khong_tat_kiem_tra_chung_chi` cũng khẳng định điều này. Mã `CERT_NONE` chỉ xuất hiện có chủ đích trong `tests/test_lab7_3.py::test_goi_y_ai_tat_kiem_tra_bi_server_gia_lua` để minh họa tấn công (mục 4.3).
 
 ## 6. Bước 6 – Quét bí mật trong kho mã và lịch sử commit
 ```powershell

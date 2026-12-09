@@ -24,11 +24,12 @@ Theo mẫu Bảng PL.2 (Phụ lục PL.1.4). Giáo trình lưu ý: phần nào k
 | 10 | (cùng phiên) | `scan_secrets.py` | Lần quét đầu phát hiện chuỗi giữ chỗ `sk-mock-…` gán cho `LLM_API_KEY` trong commit đầu tiên (`.env.example`). Đây là **giá trị giữ chỗ do AI tự đặt**, không phải khóa thật, nhưng là thói quen xấu. Đã đổi `.env.example` để trống trường khóa. Không viết lại lịch sử vì không có khóa thật bị lộ. | Tự kiểm tra script trong một kho tạm có cài khóa riêng giả: phát hiện đúng cả tệp `.key` lẫn nội dung |
 | 11 | (cùng phiên) | Báo cáo `lab7_2_jsonrpc_log.md` | Khi trích log, AI ghi sai `content-length` (304 thay vì 316). Sửa sau khi đối chiếu với `docs/logs/lab7_2_http.log`. | `grep content-length docs/logs/lab7_2_http.log` |
 | 12 | (cùng phiên) | `gen_certs.ps1` | Tệp UTF-8 không có BOM khiến Windows PowerShell 5.1 hiển thị sai tiếng Việt. Sửa: lưu tệp dạng UTF-8 có BOM. | Chạy lại thì thông báo tiếng Việt hiển thị đúng |
+| 13 | (prompt ở docs/lab7_3_security.md mục 4.2, gửi cho một trợ lý AI khác, cuộc trò chuyện mới) | Lab 7.3 Bước 5 | AI đưa 2 cách: Cách 1 dùng `cafile="server.crt"` (sai với mô hình CA nội bộ, phải là `ca.crt`; còn nói nhầm Python kiểm tra CN); Cách 2 tắt kiểm tra (`check_hostname=False`, `CERT_NONE`): bị loại. | Chạy thử Cách 1 đúng nguyên văn: lỗi; đổi `ca.crt`: được. Test `test_goi_y_ai_tat_kiem_tra_bi_server_gia_lua`: Cách 2 gửi mật khẩu cho server giả |
 
 ## Phần nhóm phải tự làm (AI không làm thay)
 - ~~Chụp ảnh MCP Inspector (Lab 7.2)~~ – đã xong, xem docs/lab7_2_jsonrpc_log.md mục 5.
 - ~~Chụp ảnh Wireshark trước/sau TLS (Lab 7.3)~~: đã xong, xem docs/lab7_3_security.md mục 3.
-- Lab 7.3, Bước 5: tự hỏi một trợ lý AI "sửa lỗi chứng chỉ không hợp lệ", dán **nguyên văn** prompt và câu trả lời vào `docs/lab7_3_security.md` mục 4, rồi phân tích.
+- ~~Lab 7.3 Bước 5: hỏi trợ lý AI~~: đã xong, xem docs/lab7_3_security.md mục 4 (nhóm điền tên công cụ AI đã dùng ở mục 4.2).
 - Thử chat với ít nhất 3 client trên các máy khác nhau trong LAN (tạo lại chứng chỉ với `-SanIp <IP máy server>`).
 - Nếu giảng viên cấp khóa API thật: chạy lại Lab 7.1 với dịch vụ thật và bổ sung số đo.
 

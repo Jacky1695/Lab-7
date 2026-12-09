@@ -141,6 +141,52 @@ def test_client_khong_tat_kiem_tra_chung_chi(certs: dict[str, str]) -> None:
     assert ctx.minimum_version >= ssl.TLSVersion.TLSv1_2
 
 
+def _attacker_certs(d: Path) -> tuple[str, str]:
+    """Kẻ tấn công tự tạo chứng chỉ tự ký mang tên 'localhost' – không do CA nội bộ ký."""
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "localhost")])
+    cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
+            .serial_number(x509.random_serial_number())
+            .not_valid_before(NOW - dt.timedelta(minutes=1)).not_valid_after(NOW + dt.timedelta(days=1))
+            .add_extension(x509.SubjectAlternativeName([x509.DNSName("localhost")]), False)
+            .sign(key, hashes.SHA256()))
+    (d / "evil.crt").write_bytes(_pem(cert))
+    (d / "evil.key").write_bytes(key.private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+    return str(d / "evil.crt"), str(d / "evil.key")
+
+
+def test_goi_y_ai_tat_kiem_tra_bi_server_gia_lua(certs: dict[str, str], tmp_path: Path) -> None:
+    """Lab 7.3 Bước 5: minh họa vì sao gợi ý 'Cách 2' của AI không được chấp nhận.
+
+    Server giả (MITM) dùng chứng chỉ tự ký của kẻ tấn công. Client theo gợi ý AI
+    (check_hostname=False, CERT_NONE) vẫn kết nối và gửi tin nhắn cho kẻ tấn công;
+    client của nhóm (chỉ tin CA nội bộ) từ chối ngay ở bước bắt tay.
+    """
+    evil_crt, evil_key = _attacker_certs(tmp_path)
+
+    async def go() -> None:
+        evil = ChatServer(build_server_context(evil_crt, evil_key))
+        port = await evil.start("127.0.0.1", 0)
+        try:
+            ai_ctx = ssl.create_default_context()          # đúng nguyên văn "Cách 2" của AI
+            ai_ctx.check_hostname = False
+            ai_ctx.verify_mode = ssl.CERT_NONE
+            r, w = await open_chat("127.0.0.1", port, ai_ctx, "localhost")
+            assert (await r.readline()).decode() == "WELCOME TLSv1.3\n"   # bị lừa: vẫn TLS 1.3, vẫn "mã hóa"
+            w.write("NICK an\nMSG Mat khau phong lab la 123456\n".encode())
+            await w.drain()
+            assert (await r.readline()).decode() == "OK\n"
+            assert "123456" in (await r.readline()).decode()               # kẻ tấn công nhận được mật khẩu
+            w.close()
+
+            with pytest.raises(ssl.SSLCertVerificationError, match="self-signed certificate"):
+                await open_chat("127.0.0.1", port, build_client_context(certs["ca"]), "localhost")
+        finally:
+            await evil.stop()
+    asyncio.run(go())
+
+
 # ---------- Giao thức Lab 5.1 trên TLS ----------
 def test_nick_msg_pm_list_quit(certs: dict[str, str]) -> None:
     async def body(port: int) -> None:

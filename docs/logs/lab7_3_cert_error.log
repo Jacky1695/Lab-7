@@ -1,0 +1,3 @@
+$ python src/lab7_3/chat_tls_client.py --host localhost --port 9443 --ca ""
+Xác thực chứng chỉ THẤT BẠI: unable to get local issuer certificate
+(exit code 1)

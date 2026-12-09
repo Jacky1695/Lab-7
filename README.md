@@ -69,7 +69,6 @@ python -m pytest -v
 ```text
 Lab7_Nhom2/
 ├── README.md
-├── AI_LOG.md                 # nhật ký sử dụng AI (Bảng PL.2)
 ├── .gitignore  .env.example  requirements.txt
 ├── src/lab7_1/               # mock_llm_server.py, llm_client.py
 ├── src/lab7_2/               # mcp_net_server.py, jsonrpc_logger.py

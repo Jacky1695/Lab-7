@@ -136,10 +136,12 @@ Script kiểm tra: (a) có tệp `.env`, `*.key`, `*.pem`, `*.pfx`, `*.p12` nào
 $ python src/lab7_3/scan_secrets.py
 Đã quét 35 tệp đang theo dõi và 2 commit trong lịch sử.
 PHÁT HIỆN nghi vấn:
-  commit d86d6f7f:8: Khóa API dạng sk-...: +LLM_API_KEY=sk-mock-key-for-local-testing
+  commit d86d6f7f:8: Khóa API dạng sk-...: +LLM_API_KEY=sk-mock-…(rút gọn trong báo cáo)
 ```
 **Đánh giá:** đây là một giá trị **giữ chỗ**, không phải khóa thật. Nó nằm trong `.env.example` ở commit đầu tiên và chỉ dùng với server giả lập; server giả lập chấp nhận bất kỳ chuỗi nào được cấu hình trong `.env`. Không có khóa thật nào của nhà cung cấp LLM bị lộ.
 **Đã xử lý:** `.env.example` hiện để trống `LLM_API_KEY=`. Không viết lại lịch sử (`git filter-repo` + force-push), vì đây không phải bí mật thật.
 **Bài học:** tệp mẫu không nên chứa chuỗi có dạng giống khóa thật. Công cụ quét không phân biệt được khóa thật với khóa giả, nên mỗi lần quét sẽ tạo một báo động nhầm mà người đọc phải tự đánh giá. Nếu đó là khóa thật, phải coi là đã lộ vĩnh viễn: **thu hồi khóa ngay**, rồi mới xóa khỏi lịch sử (mục 7.4, Quản lý khóa bí mật).
+
+Ghi chú: ở commit `970c96e`, chính báo cáo này đã trích nguyên văn chuỗi giữ chỗ, nên lần quét sau báo thêm commit đó; từ commit kế tiếp, chuỗi được rút gọn. Mọi phát hiện đều là cùng một chuỗi giả, không có khóa thật.
 
 Không có tệp `.env`, `*.key`, `*.pem`, `*.pfx` nào từng được commit; `certs/` và `.env` nằm trong `.gitignore`.

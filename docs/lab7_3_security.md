@@ -145,7 +145,7 @@ Xác thực chứng chỉ THẤT BẠI: unable to get local issuer certificate
 ### 4.2 Hỏi trợ lý AI
 | Mục | Nội dung |
 |---|---|
-| Công cụ AI | *(nhóm ghi tên công cụ, ví dụ ChatGPT/Gemini/Copilot…)*; cuộc trò chuyện mới, không có ngữ cảnh bài lab |
+| Công cụ AI | **Gemini** (Google); cuộc trò chuyện mới, không có ngữ cảnh bài lab |
 | Ngày hỏi | 09/12/2026 |
 
 **Prompt (nguyên văn):**

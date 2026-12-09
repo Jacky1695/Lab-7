@@ -93,17 +93,47 @@ Cả hai kênh cho cùng kết quả. Kết quả trả về là `isError: true`
 3. **Không ghép chuỗi vào shell:** `subprocess.run(["ping", "-n", "2", ip], shell=False)`. IP là một đối số riêng, nên dù lọt qua được bước kiểm tra cũng không thể bị diễn giải thành lệnh.
 4. **Giới hạn tài nguyên:** số gói ping tối đa 4, timeout 10 s; `check_port` timeout 2 s.
 
-## 5. Kiểm thử bằng MCP Inspector (Bước 3) – *nhóm tự chụp*
+## 5. Kiểm thử bằng MCP Inspector (Bước 3–5)
+MCP Inspector v2.18.0, chạy ngày 09/12/2026.
+
+### 5.1 Kênh stdio
 ```powershell
-npx @modelcontextprotocol/inspector .venv\Scripts\python.exe src/lab7_2/mcp_net_server.py
+npx -y @modelcontextprotocol/inspector .venv\Scripts\python.exe src/lab7_2/mcp_net_server.py
 ```
-Đặt ảnh vào `docs/images/`, sau đó bỏ dấu chú thích ở các dòng dưới:
-<!-- ![Inspector – Tools/List](images/lab7_2_inspector_list.png) -->
-<!-- ![Inspector – gọi ping_host hợp lệ](images/lab7_2_inspector_call_ok.png) -->
-<!-- ![Inspector – ca tấn công bị từ chối](images/lab7_2_inspector_call_blocked.png) -->
-<!-- ![Inspector – kênh Streamable HTTP](images/lab7_2_inspector_http.png) -->
+**tools/list**: Inspector nhận đủ 3 công cụ.
+![Inspector – danh sách 3 công cụ](images/lab7_2_inspector_list.png)
+
+**Chi tiết `ping_host`**: mô tả và các ô nhập được tạo từ `description` và `inputSchema` (`host` bắt buộc, `count` mặc định 2).
+![Inspector – chi tiết ping_host](images/lab7_2_inspector_tool_detail.png)
+
+**tools/call hợp lệ** (`host = 127.0.0.1`): `127.0.0.1: Success`, gửi 2 gói và nhận đủ 2. Khung Messages bên phải ghi thông điệp `TOOLS/CALL ping_host – OK`.
+![Inspector – gọi ping_host thành công](images/lab7_2_inspector_call_ok.png)
+
+**Ca tấn công** (`host = 127.0.0.1; whoami`): Inspector hiện *Tool Error: Tên máy không hợp lệ hoặc chứa ký tự cấm*, và lịch sử ghi Run #2 là ERROR.
+![Inspector – ca chèn lệnh bị từ chối](images/lab7_2_inspector_call_blocked.png)
+
+### 5.2 Kênh Streamable HTTP
+Server: `python src/lab7_2/mcp_net_server.py --transport streamable-http --port 9002`. Trong Inspector, thêm server `uth-net-tools-http` kiểu **Streamable HTTP**, URL `http://127.0.0.1:9002/mcp`.
+![Inspector – kết nối kênh Streamable HTTP, gọi ping_host](images/lab7_2_inspector_http.png)
+
+Log phía server cho thấy các yêu cầu HTTP:
+![Log server Streamable HTTP](images/lab7_2_http_server_console.png)
+
+### 5.3 Nhận xét: Inspector dùng chế độ tương thích (LEGACY)
+Inspector thương lượng phiên bản **MCP 2025-11-25**; khung Messages của nó gắn nhãn **LEGACY**. Log server ở trên cho thấy rõ cách làm việc của chế độ cũ:
+| Dòng log server | Ý nghĩa |
+|---|---|
+| `Created new transport with session ID: c2b43cd6…` | Sau `initialize`, server tạo **phiên** và trả về tiêu đề `Mcp-Session-Id` |
+| `POST /mcp 200 OK` (đầu tiên) | Yêu cầu `initialize` |
+| `POST /mcp 202 Accepted` | Thông báo `notifications/initialized`: là notification nên không có phản hồi, server trả 202 |
+| `GET /mcp 200 OK` | Client mở luồng SSE để nhận thông điệp server gửi chủ động |
+| Các `POST /mcp 200 OK` tiếp theo | `tools/list`, `prompts/list`, `resources/templates/list`, `tools/call` |
+
+Nhật ký do nhóm tự ghi ở mục 2–3 dùng đặc tả **2026-07-28**: không có `initialize`, không có `Mcp-Session-Id`, mỗi yêu cầu tự mang phiên bản trong `_meta` và tiêu đề `MCP-Protocol-Version`/`Mcp-Method`/`Mcp-Name`. **Cùng một server phục vụ được cả hai kiểu client.** Đây là ví dụ thực tế về khác biệt giữa thiết kế có trạng thái và phi trạng thái (Câu hỏi tự luận 4).
+
+Lưu ý: hai dòng `GET / 404` và `GET /favicon.ico 404` xuất hiện vì địa chỉ `http://127.0.0.1:9002` từng được mở trực tiếp bằng trình duyệt. Server MCP chỉ có endpoint `/mcp`, nên kết quả 404 là đúng.
 
 ## 6. Kiểm tra trước khi nộp (PL.3.7)
 - [x] Nhật ký JSON-RPC đầy đủ cho cả hai kênh truyền (`logs/lab7_2_stdio.log`, `logs/lab7_2_http.log`).
 - [x] Mọi ca tấn công đều bị từ chối và được ghi log.
-- [ ] Ảnh MCP Inspector (nhóm chụp và đặt vào `docs/images/`).
+- [x] Ảnh MCP Inspector cho cả hai kênh (mục 5).

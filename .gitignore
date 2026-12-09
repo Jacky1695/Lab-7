@@ -1,0 +1,15 @@
+# Secrets
+.env
+*.key
+*.crt
+*.pem
+*.pfx
+*.srl
+*.csr
+certs/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

@@ -13,3 +13,8 @@ certs/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Wireshark SSLKEYLOGFILE (khóa phiên TLS) và tệp tạm
+keys.log
+*.keylog
+stdio_server.log

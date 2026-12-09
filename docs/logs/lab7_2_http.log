@@ -1,0 +1,179 @@
+POST /mcp HTTP/1.1
+host: 127.0.0.1:9002
+accept-encoding: gzip, deflate
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+content-type: application/json
+accept: application/json, text/event-stream
+mcp-protocol-version: 2026-07-28
+mcp-method: tools/list
+content-length: 254
+{"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": {"name": "lab7-jsonrpc-logger", "version": "1.0"}, "io.modelcontextprotocol/clientCapabilities": {}}}}
+
+HTTP/1.1 200 OK
+date: Wed, 09 Dec 2026 06:54:47 GMT
+server: uvicorn
+content-length: 1602
+content-type: application/json
+{"jsonrpc":"2.0","id":1,"result":{"cacheScope":"private","resultType":"complete","tools":[{"description":"Ki\u1ec3m tra m\u1ed9t m\u00e1y trong m\u1ea1ng n\u1ed9i b\u1ed9 c\u00f3 ph\u1ea3n h\u1ed3i ping kh\u00f4ng (t\u1ed1i \u0111a 4 g\u00f3i).","inputSchema":{"type":"object","properties":{"host":{"title":"Host","type":"string"},"count":{"default":2,"title":"Count","type":"integer"}},"required":["host"],"title":"ping_hostArguments"},"name":"ping_host","outputSchema":{"properties":{"result":{"title":"Result","type":"string"}},"required":["result"],"title":"ping_hostOutput","type":"object"}},{"description":"Ph\u00e2n gi\u1ea3i t\u00ean mi\u1ec1n th\u00e0nh danh s\u00e1ch \u0111\u1ecba ch\u1ec9 IP.","inputSchema":{"type":"object","properties":{"name":{"title":"Name","type":"string"}},"required":["name"],"title":"dns_lookupArguments"},"name":"dns_lookup","outputSchema":{"properties":{"result":{"items":{"type":"string"},"title":"Result","type":"array"}},"required":["result"],"title":"dns_lookupOutput","type":"object"}},{"description":"Ki\u1ec3m tra m\u1ed9t c\u1ed5ng TCP tr\u00ean m\u00e1y n\u1ed9i b\u1ed9 c\u00f3 \u0111ang m\u1edf kh\u00f4ng.","inputSchema":{"type":"object","properties":{"host":{"title":"Host","type":"string"},"port":{"title":"Port","type":"integer"}},"required":["host","port"],"title":"check_portArguments"},"name":"check_port","outputSchema":{"properties":{"result":{"title":"Result","type":"string"}},"required":["result"],"title":"check_portOutput","type":"object"}}],"ttlMs":0,"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"uth-net-tools","version":""}}}}
+------------------------------------------------------------
+POST /mcp HTTP/1.1
+host: 127.0.0.1:9002
+accept-encoding: gzip, deflate
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+content-type: application/json
+accept: application/json, text/event-stream
+mcp-protocol-version: 2026-07-28
+mcp-method: tools/call
+mcp-name: ping_host
+content-length: 316
+{"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "ping_host", "arguments": {"host": "127.0.0.1", "count": 1}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": {"name": "lab7-jsonrpc-logger", "version": "1.0"}, "io.modelcontextprotocol/clientCapabilities": {}}}}
+
+HTTP/1.1 200 OK
+date: Wed, 09 Dec 2026 06:54:47 GMT
+server: uvicorn
+content-length: 826
+content-type: application/json
+{"jsonrpc":"2.0","id":2,"result":{"content":[{"text":"127.0.0.1: Success\nPinging 127.0.0.1 with 32 bytes of data:\nReply from 127.0.0.1: bytes=32 time<1ms TTL=64\n\nPing statistics for 127.0.0.1:\n    Packets: Sent = 1, Received = 1, Lost = 0 (0% loss),\nApproximate round trip times in milli-seconds:\n    Minimum = 0ms, Maximum = 0ms, Average = 0ms","type":"text"}],"isError":false,"resultType":"complete","structuredContent":{"result":"127.0.0.1: Success\nPinging 127.0.0.1 with 32 bytes of data:\nReply from 127.0.0.1: bytes=32 time<1ms TTL=64\n\nPing statistics for 127.0.0.1:\n    Packets: Sent = 1, Received = 1, Lost = 0 (0% loss),\nApproximate round trip times in milli-seconds:\n    Minimum = 0ms, Maximum = 0ms, Average = 0ms"},"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"uth-net-tools","version":""}}}}
+------------------------------------------------------------
+POST /mcp HTTP/1.1
+host: 127.0.0.1:9002
+accept-encoding: gzip, deflate
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+content-type: application/json
+accept: application/json, text/event-stream
+mcp-protocol-version: 2026-07-28
+mcp-method: tools/call
+mcp-name: dns_lookup
+content-length: 307
+{"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "dns_lookup", "arguments": {"name": "localhost"}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": {"name": "lab7-jsonrpc-logger", "version": "1.0"}, "io.modelcontextprotocol/clientCapabilities": {}}}}
+
+HTTP/1.1 200 OK
+date: Wed, 09 Dec 2026 06:54:47 GMT
+server: uvicorn
+content-length: 287
+content-type: application/json
+{"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"127.0.0.1","type":"text"},{"text":"::1","type":"text"}],"isError":false,"resultType":"complete","structuredContent":{"result":["127.0.0.1","::1"]},"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"uth-net-tools","version":""}}}}
+------------------------------------------------------------
+POST /mcp HTTP/1.1
+host: 127.0.0.1:9002
+accept-encoding: gzip, deflate
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+content-type: application/json
+accept: application/json, text/event-stream
+mcp-protocol-version: 2026-07-28
+mcp-method: tools/call
+mcp-name: check_port
+content-length: 319
+{"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "check_port", "arguments": {"host": "127.0.0.1", "port": 9002}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": {"name": "lab7-jsonrpc-logger", "version": "1.0"}, "io.modelcontextprotocol/clientCapabilities": {}}}}
+
+HTTP/1.1 200 OK
+date: Wed, 09 Dec 2026 06:54:47 GMT
+server: uvicorn
+content-length: 240
+content-type: application/json
+{"jsonrpc":"2.0","id":4,"result":{"content":[{"text":"open","type":"text"}],"isError":false,"resultType":"complete","structuredContent":{"result":"open"},"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"uth-net-tools","version":""}}}}
+------------------------------------------------------------
+POST /mcp HTTP/1.1
+host: 127.0.0.1:9002
+accept-encoding: gzip, deflate
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+content-type: application/json
+accept: application/json, text/event-stream
+mcp-protocol-version: 2026-07-28
+mcp-method: tools/call
+mcp-name: ping_host
+content-length: 304
+{"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "ping_host", "arguments": {"host": "8.8.8.8"}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": {"name": "lab7-jsonrpc-logger", "version": "1.0"}, "io.modelcontextprotocol/clientCapabilities": {}}}}
+
+HTTP/1.1 200 OK
+date: Wed, 09 Dec 2026 06:54:47 GMT
+server: uvicorn
+content-length: 315
+content-type: application/json
+{"jsonrpc":"2.0","id":5,"result":{"content":[{"text":"Error executing tool ping_host: 8.8.8.8 (8.8.8.8) n\u1eb1m ngo\u00e0i d\u1ea3i m\u1ea1ng \u0111\u01b0\u1ee3c ph\u00e9p","type":"text"}],"isError":true,"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"uth-net-tools","version":""}}}}
+------------------------------------------------------------
+POST /mcp HTTP/1.1
+host: 127.0.0.1:9002
+accept-encoding: gzip, deflate
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+content-type: application/json
+accept: application/json, text/event-stream
+mcp-protocol-version: 2026-07-28
+mcp-method: tools/call
+mcp-name: check_port
+content-length: 316
+{"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "check_port", "arguments": {"host": "1.1.1.1", "port": 443}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": {"name": "lab7-jsonrpc-logger", "version": "1.0"}, "io.modelcontextprotocol/clientCapabilities": {}}}}
+
+HTTP/1.1 200 OK
+date: Wed, 09 Dec 2026 06:54:47 GMT
+server: uvicorn
+content-length: 316
+content-type: application/json
+{"jsonrpc":"2.0","id":6,"result":{"content":[{"text":"Error executing tool check_port: 1.1.1.1 (1.1.1.1) n\u1eb1m ngo\u00e0i d\u1ea3i m\u1ea1ng \u0111\u01b0\u1ee3c ph\u00e9p","type":"text"}],"isError":true,"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"uth-net-tools","version":""}}}}
+------------------------------------------------------------
+POST /mcp HTTP/1.1
+host: 127.0.0.1:9002
+accept-encoding: gzip, deflate
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+content-type: application/json
+accept: application/json, text/event-stream
+mcp-protocol-version: 2026-07-28
+mcp-method: tools/call
+mcp-name: ping_host
+content-length: 314
+{"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "ping_host", "arguments": {"host": "127.0.0.1; whoami"}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": {"name": "lab7-jsonrpc-logger", "version": "1.0"}, "io.modelcontextprotocol/clientCapabilities": {}}}}
+
+HTTP/1.1 200 OK
+date: Wed, 09 Dec 2026 06:54:47 GMT
+server: uvicorn
+content-length: 340
+content-type: application/json
+{"jsonrpc":"2.0","id":7,"result":{"content":[{"text":"Error executing tool ping_host: T\u00ean m\u00e1y kh\u00f4ng h\u1ee3p l\u1ec7 ho\u1eb7c ch\u1ee9a k\u00fd t\u1ef1 c\u1ea5m: '127.0.0.1; whoami'","type":"text"}],"isError":true,"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"uth-net-tools","version":""}}}}
+------------------------------------------------------------
+POST /mcp HTTP/1.1
+host: 127.0.0.1:9002
+accept-encoding: gzip, deflate
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+content-type: application/json
+accept: application/json, text/event-stream
+mcp-protocol-version: 2026-07-28
+mcp-method: tools/call
+mcp-name: ping_host
+content-length: 313
+{"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "ping_host", "arguments": {"host": "127.0.0.1 && dir"}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": {"name": "lab7-jsonrpc-logger", "version": "1.0"}, "io.modelcontextprotocol/clientCapabilities": {}}}}
+
+HTTP/1.1 200 OK
+date: Wed, 09 Dec 2026 06:54:47 GMT
+server: uvicorn
+content-length: 339
+content-type: application/json
+{"jsonrpc":"2.0","id":8,"result":{"content":[{"text":"Error executing tool ping_host: T\u00ean m\u00e1y kh\u00f4ng h\u1ee3p l\u1ec7 ho\u1eb7c ch\u1ee9a k\u00fd t\u1ef1 c\u1ea5m: '127.0.0.1 && dir'","type":"text"}],"isError":true,"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"uth-net-tools","version":""}}}}
+------------------------------------------------------------
+POST /mcp HTTP/1.1
+host: 127.0.0.1:9002
+accept-encoding: gzip, deflate
+connection: keep-alive
+user-agent: python-httpx/0.29.0
+content-type: application/json
+accept: application/json, text/event-stream
+mcp-protocol-version: 2026-07-28
+mcp-method: tools/call
+mcp-name: dns_lookup
+content-length: 314
+{"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {"name": "dns_lookup", "arguments": {"name": "localhost | calc"}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": {"name": "lab7-jsonrpc-logger", "version": "1.0"}, "io.modelcontextprotocol/clientCapabilities": {}}}}
+
+HTTP/1.1 200 OK
+date: Wed, 09 Dec 2026 06:54:47 GMT
+server: uvicorn
+content-length: 340
+content-type: application/json
+{"jsonrpc":"2.0","id":9,"result":{"content":[{"text":"Error executing tool dns_lookup: T\u00ean m\u00e1y kh\u00f4ng h\u1ee3p l\u1ec7 ho\u1eb7c ch\u1ee9a k\u00fd t\u1ef1 c\u1ea5m: 'localhost | calc'","type":"text"}],"isError":true,"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"uth-net-tools","version":""}}}}
+------------------------------------------------------------

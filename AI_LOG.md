@@ -1,0 +1,37 @@
+# Nhật ký sử dụng AI – Lab 7 (Nhóm 2)
+
+Theo mẫu Bảng PL.2 (Phụ lục PL.1.4). Giáo trình lưu ý: phần nào không giải thích được thì không được tính điểm. Mỗi thành viên cần đọc hiểu các mục "Phần đã sửa" và "Cách kiểm chứng" dưới đây.
+
+## Thông tin chung
+| Mục | Nội dung |
+|---|---|
+| Công cụ | Claude Code (trợ lý lập trình AI trong IDE, mô hình Claude Opus 5.5) |
+| Thời gian | 09/12/2026 |
+| Phạm vi | Sinh mã ban đầu cho cả 3 Lab, chạy thử, viết test, viết tài liệu, đối chiếu với giáo trình |
+
+## Bảng nhật ký
+| # | Prompt chính (nguyên văn) | Phần được hỗ trợ | Phần đã sửa (AI sai/chưa đủ → cách sửa) | Cách kiểm chứng |
+|---|---|---|---|---|
+| 1 | Gửi tệp `implementation_plan.md` rồi yêu cầu: *"có triển khai theo kế hoạch và bạn có tự push được không"* | Toàn bộ `src/`, `tests/`, `.gitignore`, `.env.example` (phiên bản đầu) | AI viết theo API cũ `from mcp.server.fastmcp import FastMCP` (như ví dụ mục 7.3.5), nhưng gói `mcp` 2.3 đã đổi tên lớp thành `MCPServer`. Sửa theo thông báo lỗi `ModuleNotFoundError` của SDK và tài liệu hướng dẫn chuyển đổi. | `pytest` báo lỗi lúc import, sửa xong thì chạy được |
+| 2 | (cùng phiên) | `mcp_net_server.py` – trả lỗi cho client | Phiên bản đầu ném `ValueError`; SDK chỉ trả câu chung "Error executing tool" và in cả traceback. Sửa bằng cách bọc lỗi thành `ToolError(lý do)` để client nhận được lý do từ chối. | Log JSON-RPC thật: `isError: true` kèm lý do (docs/logs/lab7_2_*.log) |
+| 3 | (cùng phiên) | Script ghi log JSON-RPC qua stdio | AI cho stderr của tiến trình server vào `PIPE` nhưng không đọc, nên pipe đầy và chương trình **treo** ở yêu cầu thứ 7. Sửa: chuyển stderr ra tệp. | Chạy lại thì đủ 9 cặp yêu cầu/phản hồi |
+| 4 | (cùng phiên) | `chat_tls_client.py` bản dùng thread | **Lỗi do AI gây ra:** thread đọc gọi `recv` song song với luồng chính gọi `sendall` trên cùng một `SSLSocket` ngay sau bắt tay TLS 1.3 (lúc server gửi NewSessionTicket), nên tin nhắn đầu tiên bị mất và server không nhận được. Bản cuối viết lại client bằng `asyncio` (một luồng duy nhất), tránh hoàn toàn việc đọc/ghi đồng thời trên một đối tượng SSL. | Gắn log vào `sendall` cho thấy client có gửi nhưng server không nhận; sau khi sửa, log server có dòng `MSG …` |
+| 5 | *"…kiểm lại xem nó đã đủ yêu cầu, lưu ý, cách trình bày hay chưa"* (kèm tệp giáo trình) | Đối chiếu với Lab 7.1–7.3, PL.1.2–PL.1.4, PL.3.7 | AI phát hiện bản đầu còn thiếu: `AI_LOG.md`; stream chưa in dần; log chỉ có kênh stdio; chưa có chế độ không TLS để so sánh trên Wireshark; chưa quét lịch sử commit; chat chưa theo giao thức Lab 5.1; chưa có timeout đọc. | Liệt kê từng mục, mỗi mục kèm dòng tương ứng trong giáo trình |
+| 6 | *"…tôi cần bạn làm theo chỉ dẫn của file"* | Viết lại `llm_client.py`, `mcp_net_server.py`, `jsonrpc_logger.py`, `chat_tls_server.py`, `chat_tls_client.py`, `gen_certs.ps1`, `scan_secrets.py`, toàn bộ test và docs | Xem các dòng 7–10 | 45 test đạt (chạy 3 lần liên tiếp), cùng log chạy thật trong `docs/logs/` |
+| 7 | (cùng phiên) | `chat_tls_server.py` – đóng phiên | AI viết `_close()` xóa sạch hàng đợi gửi, nên dòng cuối (`BYE`, `ERR hết thời gian chờ`) không bao giờ tới client. Sửa: chỉ bỏ các thông điệp còn chờ khi hàng đợi đầy (client chậm). | `test_nick_msg_pm_list_quit`, `test_het_thoi_gian_cho` lỗi trước khi sửa, đạt sau khi sửa |
+| 8 | (cùng phiên) | `test_lab7_1.py` | AI giả định server giả lập đếm cả yêu cầu bị 401; thực tế bộ đếm tăng sau bước xác thực. Sửa test để kiểm tra thông báo lỗi là `HTTP 401` (trả ngay, không phải "Thất bại sau N lần gửi"). | Test đạt; đọc lại mã `mock_llm_server.py` để xác nhận |
+| 9 | (cùng phiên) | Kênh MCP | Giáo trình mô tả đặc tả **2026-07-28** (không có `initialize`, có tiêu đề `Mcp-Method`/`Mcp-Name`). Bản đầu ghi log theo 2025-06-18 có `initialize`. Sửa: gửi yêu cầu phi trạng thái với `_meta` và các tiêu đề HTTP mới. | Đọc mã SDK (`mcp/shared/inbound.py`) để lấy đúng tên tiêu đề; log HTTP thật cho thấy server trả 200 với đúng các tiêu đề |
+| 10 | (cùng phiên) | `scan_secrets.py` | Lần quét đầu phát hiện chuỗi giữ chỗ `sk-mock-…` gán cho `LLM_API_KEY` trong commit đầu tiên (`.env.example`). Đây là **giá trị giữ chỗ do AI tự đặt**, không phải khóa thật, nhưng là thói quen xấu. Đã đổi `.env.example` để trống trường khóa. Không viết lại lịch sử vì không có khóa thật bị lộ. | Tự kiểm tra script trong một kho tạm có cài khóa riêng giả: phát hiện đúng cả tệp `.key` lẫn nội dung |
+| 11 | (cùng phiên) | Báo cáo `lab7_2_jsonrpc_log.md` | Khi trích log, AI ghi sai `content-length` (304 thay vì 316). Sửa sau khi đối chiếu với `docs/logs/lab7_2_http.log`. | `grep content-length docs/logs/lab7_2_http.log` |
+| 12 | (cùng phiên) | `gen_certs.ps1` | Tệp UTF-8 không có BOM khiến Windows PowerShell 5.1 hiển thị sai tiếng Việt. Sửa: lưu tệp dạng UTF-8 có BOM. | Chạy lại thì thông báo tiếng Việt hiển thị đúng |
+
+## Phần nhóm phải tự làm (AI không làm thay)
+- Chụp ảnh MCP Inspector (Lab 7.2) và Wireshark trước/sau TLS (Lab 7.3), lưu `.pcapng`.
+- Lab 7.3, Bước 5: tự hỏi một trợ lý AI "sửa lỗi chứng chỉ không hợp lệ", dán **nguyên văn** prompt và câu trả lời vào `docs/lab7_3_security.md` mục 4, rồi phân tích.
+- Thử chat với ít nhất 3 client trên các máy khác nhau trong LAN (tạo lại chứng chỉ với `-SanIp <IP máy server>`).
+- Nếu giảng viên cấp khóa API thật: chạy lại Lab 7.1 với dịch vụ thật và bổ sung số đo.
+
+## Bài học rút ra
+1. Mã AI sinh theo API cũ của thư viện (FastMCP → MCPServer). Luôn đối chiếu với phiên bản đã cài và thông báo lỗi.
+2. Lỗi đồng thời (stderr pipe đầy, đọc/ghi TLS song song) không lộ ra khi đọc mã, chỉ phát hiện được khi **chạy thật** với dữ liệu thật.
+3. Số liệu trong báo cáo phải lấy từ log, không viết theo trí nhớ (xem dòng 11).

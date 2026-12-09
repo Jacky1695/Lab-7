@@ -1,0 +1,6 @@
+2026-12-09 14:00:45,368 INFO Chat server PLAIN (không mã hóa!) lắng nghe 127.0.0.1:9000
+2026-12-09 14:00:50,477 INFO Kết nối mới 127.0.0.1:43440 (PLAIN)
+2026-12-09 14:00:50,477 INFO 127.0.0.1:43440 đăng ký tên an
+2026-12-09 14:00:50,478 INFO MSG an@lobby: 'Xin chào, đây là tin nhắn KHÔNG mã hóa!'
+2026-12-09 14:00:50,478 INFO an rời phòng chat (127.0.0.1:43440)
+2026-12-09 14:00:50,479 INFO Đóng phiên 127.0.0.1:43440 (an)

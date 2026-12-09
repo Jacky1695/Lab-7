@@ -1,0 +1,7 @@
+$ python src/lab7_3/chat_tls_client.py --plain --host localhost --port 9000
+Đã kết nối localhost:9000 – KHÔNG MÃ HÓA
+WELCOME PLAIN
+OK
+FROM an: Xin chào, đây là tin nhắn KHÔNG mã hóa!
+BYE
+[server đóng kết nối]

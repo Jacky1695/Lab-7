@@ -1,40 +1,79 @@
 # Lab 7 – Lập trình mạng cho ứng dụng AI và an toàn bảo mật (Nhóm 2)
 
-**Python 3.11.5**, Windows (PowerShell). Thư viện dùng: `httpx`, `mcp` (2.x), `python-dotenv`, `pytest`, `cryptography` (chỉ để tạo cert trong test).
+| Mục | Giá trị |
+|---|---|
+| Ngôn ngữ | **Python 3.11.5** |
+| Thư viện | `httpx` 0.29, `mcp` 2.3 (lớp `MCPServer`), `python-dotenv` 1.2, `pytest` 9.2, `cryptography` 51 (chỉ dùng để tạo chứng chỉ trong test) |
+| Công cụ | OpenSSL 3.2 (có sẵn trong Git for Windows), Wireshark + Npcap, Node.js (`npx`) cho MCP Inspector |
+| Hệ điều hành đã chạy thử | Windows 11, PowerShell 5.1 |
 
-## Cài đặt
+Cổng mặc định nằm trong dải 9000–9999 và đọc được từ tham số dòng lệnh hoặc `.env`; không có cổng/IP nào gán cứng trong mã.
+
+## 1. Cài đặt
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Copy-Item .env.example .env      # điền LLM_API_KEY; KHÔNG commit .env
+Copy-Item .env.example .env        # điền LLM_API_KEY, bảng giá, ALLOWED_NETS – KHÔNG commit .env
 ```
 
-## Lab 7.1 – LLM API Streaming & Retry
+## 2. Lab 7.1 – Gọi API LLM có truyền luồng và thử lại
 ```powershell
-python src/lab7_1/mock_llm_server.py --port 8001 --fail-rate 0.3     # terminal 1
-python src/lab7_1/llm_client.py --mode both --runs 5                # terminal 2
+# Terminal 1 – server giả lập (OpenAI-compatible), trả ngẫu nhiên 429/503 kèm Retry-After
+python src/lab7_1/mock_llm_server.py --port 9001 --fail-rate 0.3
+# Terminal 2 – client
+python src/lab7_1/llm_client.py --mode nonstream --prompt "Cổng 443 dùng cho dịch vụ gì?"   # Bước 1
+python src/lab7_1/llm_client.py --mode stream                                               # Bước 2
+python src/lab7_1/llm_client.py --mode bench --runs 5                                       # bảng số đo
 ```
-Client hỗ trợ cả non-stream và SSE stream. Client đo TTFT và tổng thời gian, retry các lỗi 429/503 bằng exponential backoff + jitter (có tôn trọng `Retry-After`), đồng thời ghi log số token và chi phí. Kết quả: [docs/lab7_1_metrics.md](docs/lab7_1_metrics.md).
+Muốn gọi dịch vụ thật do giảng viên chỉ định: đổi `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` và bảng giá trong `.env`.
+Kết quả: [docs/lab7_1_metrics.md](docs/lab7_1_metrics.md).
 
-## Lab 7.2 – MCP Server công cụ mạng
+## 3. Lab 7.2 – MCP server cung cấp công cụ mạng
 ```powershell
-python src/lab7_2/mcp_net_server.py                                         # stdio
+# Kênh stdio + MCP Inspector
 npx @modelcontextprotocol/inspector .venv\Scripts\python.exe src/lab7_2/mcp_net_server.py
-python src/lab7_2/mcp_net_server.py --transport streamable-http --port 8002  # http://127.0.0.1:8002/mcp
+# Kênh Streamable HTTP (endpoint http://127.0.0.1:9002/mcp)
+python src/lab7_2/mcp_net_server.py --transport streamable-http --port 9002
+# Ghi nhật ký JSON-RPC tools/list, tools/call (kể cả ca tấn công) cho từng kênh
+python src/lab7_2/jsonrpc_logger.py stdio
+python src/lab7_2/jsonrpc_logger.py http --url http://127.0.0.1:9002/mcp
 ```
-Server có 3 công cụ `ping_host`, `dns_lookup`, `check_port`. Chỉ cho phép đích là IP nội bộ, chặn command injection và không dùng `shell=True`. Log: [docs/lab7_2_jsonrpc_log.md](docs/lab7_2_jsonrpc_log.md).
+Dải mạng được phép đặt trong `ALLOWED_NETS` (`.env`) – sửa thành dải của phòng thực hành.
+Kết quả: [docs/lab7_2_jsonrpc_log.md](docs/lab7_2_jsonrpc_log.md).
 
-## Lab 7.3 – Chat TLS
+## 4. Lab 7.3 – Bổ sung TLS cho ứng dụng chat (Lab 5.1)
 ```powershell
-powershell -ExecutionPolicy Bypass -File src/lab7_3/gen_certs.ps1          # tạo certs/ (cần openssl; Git for Windows có sẵn)
-python src/lab7_3/chat_tls_server.py --port 8443                           # terminal 1
-python src/lab7_3/chat_tls_client.py --ca certs/ca.crt --host localhost    # terminal 2
-python src/lab7_3/chat_tls_client.py --ca certs/ca.crt --host 127.0.0.1 --server-name evil.example.com   # thử sai hostname -> bị từ chối
+# Bước 1: CA nội bộ + CSR + chứng chỉ server có subjectAltName
+powershell -ExecutionPolicy Bypass -File src/lab7_3/gen_certs.ps1
+#   thử trên 2 máy: thêm IP LAN của máy server, ví dụ  -SanIp 192.168.1.10
+# Bước 2–3: server và client TLS
+python src/lab7_3/chat_tls_server.py --port 9443
+python src/lab7_3/chat_tls_client.py --host localhost --port 9443 --ca certs/ca.crt
+python src/lab7_3/chat_tls_client.py --host 127.0.0.1 --server-name sai.example.com --ca certs/ca.crt   # thấy lỗi
+# Bước 4: bản KHÔNG mã hóa để so sánh trên Wireshark
+python src/lab7_3/chat_tls_server.py --plain --port 9000
+python src/lab7_3/chat_tls_client.py --plain --host localhost --port 9000
+# Bước 6: quét bí mật trong kho và lịch sử commit
+python src/lab7_3/scan_secrets.py
 ```
-Báo cáo: [docs/lab7_3_security.md](docs/lab7_3_security.md).
+Lệnh chat (Bảng 5.2 + Lab 5.1): `NICK <tên>`, `MSG <nội dung>`, `PM <tên> <nội dung>`, `LIST`, `JOIN <phòng>`, `QUIT`.
+Kết quả: [docs/lab7_3_security.md](docs/lab7_3_security.md).
 
-## Kiểm thử
+## 5. Kiểm thử
 ```powershell
 python -m pytest -v
+```
+
+## 6. Cấu trúc thư mục
+```text
+Lab7_Nhom2/
+├── README.md
+├── AI_LOG.md                 # nhật ký sử dụng AI (Bảng PL.2)
+├── .gitignore  .env.example  requirements.txt
+├── src/lab7_1/               # mock_llm_server.py, llm_client.py
+├── src/lab7_2/               # mcp_net_server.py, jsonrpc_logger.py
+├── src/lab7_3/               # gen_certs.ps1, chat_tls_server.py, chat_tls_client.py, scan_secrets.py
+├── tests/                    # test_lab7_1.py, test_lab7_2.py, test_lab7_3.py
+└── docs/                     # báo cáo, logs/ (nhật ký chạy thật), images/ (ảnh), *.pcapng
 ```

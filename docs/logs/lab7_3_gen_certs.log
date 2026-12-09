@@ -1,0 +1,10 @@
+﻿1) Tạo khóa và chứng chỉ CA nội bộ
+2) Tạo khóa và yêu cầu ký chứng chỉ (CSR) cho server
+3) CA ký chứng chỉ server (subjectAltName=DNS:localhost,IP:127.0.0.1)
+subject=CN=localhost
+issuer=CN=Lab7 Nhom2 Internal CA
+X509v3 Subject Alternative Name: 
+    DNS:localhost, IP Address:127.0.0.1
+certs/server.crt: OK
+Xong. Thư mục 'certs' đã nằm trong .gitignore – KHÔNG commit *.key.
+Cài CA lên máy client (không cần quyền quản trị):  certutil -user -addstore Root certs\ca.crt

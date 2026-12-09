@@ -1,0 +1,3 @@
+Mock LLM server: http://127.0.0.1:9001  fail_rate=0.0
+[mock] 127.0.0.1 - "POST /v1/chat/completions HTTP/1.1" 200 -
+[mock] 127.0.0.1 - "POST /v1/chat/completions HTTP/1.1" 200 -

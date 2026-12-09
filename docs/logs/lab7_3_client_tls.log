@@ -1,0 +1,16 @@
+$ (NICK an / LIST / MSG ... / QUIT) | python src/lab7_3/chat_tls_client.py --host localhost --ca certs/ca.crt
+Đã kết nối localhost:9443 – TLSv1.3 TLS_AES_256_GCM_SHA384
+WELCOME TLSv1.3
+OK
+USERS an
+FROM an: Xin chào, đây là tin nhắn qua TLS!
+PM an: tự gửi riêng cho mình
+OK
+OK JOIN mang
+FROM an: tin trong phòng mang
+BYE
+[server đóng kết nối]
+
+$ python src/lab7_3/chat_tls_client.py --host 127.0.0.1 --server-name sai.example.com --ca certs/ca.crt
+Xác thực chứng chỉ THẤT BẠI: Hostname mismatch, certificate is not valid for 'sai.example.com'.
+(exit code 1)

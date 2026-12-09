@@ -4,7 +4,7 @@
 - Trả lỗi ngẫu nhiên 429/503 kèm header Retry-After theo tỉ lệ cấu hình.
 - Kiểm tra header Authorization: Bearer <LLM_API_KEY>.
 
-Chạy: python src/lab7_1/mock_llm_server.py --port 8001 --fail-rate 0.3
+Chạy: python src/lab7_1/mock_llm_server.py --port 9001 --fail-rate 0.3
 """
 from __future__ import annotations
 
@@ -20,8 +20,8 @@ from typing import Any
 from dotenv import load_dotenv
 
 REPLY_TEXT = (
-    "Xin chào! Đây là phản hồi giả lập từ mock LLM server. "
-    "Server Sent Events gửi từng token qua kết nối HTTP mở liên tục."
+    "Bắt tay ba bước của TCP: (1) client gửi SYN, (2) server trả SYN-ACK, "
+    "(3) client gửi ACK; sau đó kết nối được thiết lập và hai bên truyền dữ liệu."
 )
 
 
@@ -63,7 +63,7 @@ class MockHandler(BaseHTTPRequestHandler):
     server: MockLLMServer
 
     def log_message(self, fmt: str, *args: Any) -> None:
-        print(f"[mock] {self.address_string()} - {fmt % args}")
+        print(f"[mock] {self.address_string()} - {fmt % args}", flush=True)
 
     def _send_json(self, status: int, body: dict[str, Any], headers: dict[str, str] | None = None) -> None:
         data = json.dumps(body).encode("utf-8")
@@ -106,12 +106,15 @@ class MockHandler(BaseHTTPRequestHandler):
         prompt_text = " ".join(str(m.get("content", "")) for m in messages if isinstance(m, dict))
         prompt_tokens = count_tokens(prompt_text)
         tokens = REPLY_TEXT.split(" ")
+        max_tokens = payload.get("max_tokens")
+        if isinstance(max_tokens, int) and max_tokens > 0:
+            tokens = tokens[:max_tokens]
         usage = {
             "prompt_tokens": prompt_tokens,
             "completion_tokens": len(tokens),
             "total_tokens": prompt_tokens + len(tokens),
         }
-        model = payload.get("model", "mock-gpt")
+        model = payload.get("model", "mock-model")
 
         if payload.get("stream"):
             self._stream(tokens, usage, model)
@@ -121,7 +124,7 @@ class MockHandler(BaseHTTPRequestHandler):
                 "id": f"chatcmpl-{n}",
                 "object": "chat.completion",
                 "model": model,
-                "choices": [{"index": 0, "message": {"role": "assistant", "content": REPLY_TEXT},
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": " ".join(tokens)},
                              "finish_reason": "stop"}],
                 "usage": usage,
             })
@@ -154,8 +157,8 @@ class MockHandler(BaseHTTPRequestHandler):
 def main() -> None:
     load_dotenv()
     parser = argparse.ArgumentParser(description="Mock LLM SSE server")
-    parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8001)
+    parser.add_argument("--host", default=os.getenv("MOCK_HOST", "127.0.0.1"))
+    parser.add_argument("--port", type=int, default=int(os.getenv("MOCK_PORT", "9001")))
     parser.add_argument("--fail-rate", type=float, default=0.3)
     parser.add_argument("--retry-after", type=int, default=1)
     args = parser.parse_args()

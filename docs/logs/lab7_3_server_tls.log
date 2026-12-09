@@ -1,0 +1,7 @@
+2026-12-09 14:00:38,657 INFO Chat server TLS lắng nghe 127.0.0.1:9443
+2026-12-09 14:00:43,755 INFO Kết nối mới 127.0.0.1:43430 (TLSv1.3 TLS_AES_256_GCM_SHA384)
+2026-12-09 14:00:43,756 INFO 127.0.0.1:43430 đăng ký tên an
+2026-12-09 14:00:43,757 INFO MSG an@lobby: 'Xin chào, đây là tin nhắn qua TLS!'
+2026-12-09 14:00:43,758 INFO MSG an@mang: 'tin trong phòng mang'
+2026-12-09 14:00:43,759 INFO an rời phòng chat (127.0.0.1:43430)
+2026-12-09 14:00:43,759 INFO Đóng phiên 127.0.0.1:43430 (an)

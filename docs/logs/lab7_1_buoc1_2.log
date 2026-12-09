@@ -1,0 +1,9 @@
+$ python src/lab7_1/llm_client.py --mode nonstream --prompt "Cổng 443 dùng cho dịch vụ gì?"
+2026-12-09 14:00:15,549 INFO usage model=mock-model stream=False attempts=1 prompt_tokens=18 completion_tokens=31 cost_usd=0.00002130 ttft=- total=1.139s
+Bắt tay ba bước của TCP: (1) client gửi SYN, (2) server trả SYN-ACK, (3) client gửi ACK; sau đó kết nối được thiết lập và hai bên truyền dữ liệu.
+[token vào=18, token ra=31, chi phí≈$0.00002130, TTFT=-, tổng=1.139s, số lần gửi=1, lỗi=-]
+
+$ python src/lab7_1/llm_client.py --mode stream
+Bắt tay ba bước của TCP: (1) client gửi SYN, (2) server trả SYN-ACK, (3) client gửi ACK; sau đó kết nối được thiết lập và hai bên truyền dữ liệu.
+2026-12-09 14:00:17,343 INFO usage model=mock-model stream=True attempts=1 prompt_tokens=20 completion_tokens=31 cost_usd=0.00002160 ttft=0.209s total=1.158s
+[token vào=20, token ra=31, chi phí≈$0.00002160, TTFT=0.209s, tổng=1.158s, số lần gửi=1, lỗi=-]

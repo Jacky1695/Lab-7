@@ -1,0 +1,25 @@
+2026-12-09 13:54:44,265 INFO mcp_net ALLOWED_NETS = 127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16
+INFO:     Started server process [18964]
+INFO:     Waiting for application startup.
+2026-12-09 13:54:44,316 INFO mcp.server.streamable_http_manager StreamableHTTP session manager started
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:9002 (Press CTRL+C to quit)
+INFO:     127.0.0.1:55279 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55279 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55279 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55279 - "POST /mcp HTTP/1.1" 200 OK
+2026-12-09 13:54:47,910 WARNING mcp_net TỪ CHỐI địa chỉ ngoài dải cho phép: 8.8.8.8 (host='8.8.8.8')
+2026-12-09 13:54:47,911 INFO mcp.server.mcpserver.server Tool 'ping_host' failed: 'Error executing tool ping_host: 8.8.8.8 (8.8.8.8) nằm ngoài dải mạng được phép'
+INFO:     127.0.0.1:55279 - "POST /mcp HTTP/1.1" 200 OK
+2026-12-09 13:54:47,914 WARNING mcp_net TỪ CHỐI địa chỉ ngoài dải cho phép: 1.1.1.1 (host='1.1.1.1')
+2026-12-09 13:54:47,915 INFO mcp.server.mcpserver.server Tool 'check_port' failed: 'Error executing tool check_port: 1.1.1.1 (1.1.1.1) nằm ngoài dải mạng được phép'
+INFO:     127.0.0.1:55279 - "POST /mcp HTTP/1.1" 200 OK
+2026-12-09 13:54:47,919 WARNING mcp_net TỪ CHỐI tên máy không hợp lệ / có ký tự chèn lệnh: '127.0.0.1; whoami'
+2026-12-09 13:54:47,920 INFO mcp.server.mcpserver.server Tool 'ping_host' failed: "Error executing tool ping_host: Tên máy không hợp lệ hoặc chứa ký tự cấm: '127.0.0.1; whoami'"
+INFO:     127.0.0.1:55279 - "POST /mcp HTTP/1.1" 200 OK
+2026-12-09 13:54:47,924 WARNING mcp_net TỪ CHỐI tên máy không hợp lệ / có ký tự chèn lệnh: '127.0.0.1 && dir'
+2026-12-09 13:54:47,925 INFO mcp.server.mcpserver.server Tool 'ping_host' failed: "Error executing tool ping_host: Tên máy không hợp lệ hoặc chứa ký tự cấm: '127.0.0.1 && dir'"
+INFO:     127.0.0.1:55279 - "POST /mcp HTTP/1.1" 200 OK
+2026-12-09 13:54:47,929 WARNING mcp_net TỪ CHỐI tên máy không hợp lệ / có ký tự chèn lệnh: 'localhost | calc'
+2026-12-09 13:54:47,929 INFO mcp.server.mcpserver.server Tool 'dns_lookup' failed: "Error executing tool dns_lookup: Tên máy không hợp lệ hoặc chứa ký tự cấm: 'localhost | calc'"
+INFO:     127.0.0.1:55279 - "POST /mcp HTTP/1.1" 200 OK

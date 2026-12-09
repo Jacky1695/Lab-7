@@ -1,0 +1,30 @@
+$ python src/lab7_1/llm_client.py --mode bench --runs 5   (server --fail-rate 0.3)
+2026-12-09 13:59:42,179 WARNING Lần 1 lỗi 503 (Retry-After=1) – chờ 1.00s rồi thử lại
+2026-12-09 13:59:43,193 WARNING Lần 2 lỗi 429 (Retry-After=1) – chờ 1.00s rồi thử lại
+2026-12-09 13:59:44,197 WARNING Lần 3 lỗi 429 (Retry-After=1) – chờ 1.00s rồi thử lại
+2026-12-09 13:59:45,201 WARNING Lần 4 lỗi 503 (Retry-After=1) – chờ 1.00s rồi thử lại
+2026-12-09 13:59:47,335 INFO usage model=mock-model stream=False attempts=5 prompt_tokens=20 completion_tokens=31 cost_usd=0.00002160 ttft=- total=5.168s
+2026-12-09 13:59:47,338 WARNING Lần 1 lỗi 429 (Retry-After=1) – chờ 1.00s rồi thử lại
+2026-12-09 13:59:49,475 INFO usage model=mock-model stream=False attempts=2 prompt_tokens=20 completion_tokens=31 cost_usd=0.00002160 ttft=- total=2.139s
+2026-12-09 13:59:50,609 INFO usage model=mock-model stream=False attempts=1 prompt_tokens=20 completion_tokens=31 cost_usd=0.00002160 ttft=- total=1.134s
+2026-12-09 13:59:51,743 INFO usage model=mock-model stream=False attempts=1 prompt_tokens=20 completion_tokens=31 cost_usd=0.00002160 ttft=- total=1.134s
+2026-12-09 13:59:52,886 INFO usage model=mock-model stream=False attempts=1 prompt_tokens=20 completion_tokens=31 cost_usd=0.00002160 ttft=- total=1.143s
+2026-12-09 13:59:52,891 WARNING Lần 1 lỗi 503 (Retry-After=1) – chờ 1.00s rồi thử lại
+2026-12-09 13:59:55,058 INFO usage model=mock-model stream=True attempts=2 prompt_tokens=20 completion_tokens=31 cost_usd=0.00002160 ttft=1.220s total=2.172s
+2026-12-09 13:59:55,061 WARNING Lần 1 lỗi 503 (Retry-After=1) – chờ 1.00s rồi thử lại
+2026-12-09 13:59:57,227 INFO usage model=mock-model stream=True attempts=2 prompt_tokens=20 completion_tokens=31 cost_usd=0.00002160 ttft=1.217s total=2.169s
+2026-12-09 13:59:58,383 INFO usage model=mock-model stream=True attempts=1 prompt_tokens=20 completion_tokens=31 cost_usd=0.00002160 ttft=0.203s total=1.155s
+2026-12-09 13:59:59,541 INFO usage model=mock-model stream=True attempts=1 prompt_tokens=20 completion_tokens=31 cost_usd=0.00002160 ttft=0.203s total=1.158s
+2026-12-09 14:00:00,695 INFO usage model=mock-model stream=True attempts=1 prompt_tokens=20 completion_tokens=31 cost_usd=0.00002160 ttft=0.203s total=1.154s
+| Chế độ | Lần | Số lần gửi | Lỗi đã thử lại | TTFT (s) | Tổng (s) | Token vào | Token ra | Chi phí (USD) |
+|---|---|---|---|---|---|---|---|---|
+| nonstream | 1 | 5 | [503, 429, 429, 503] | - | 5.168 | 20 | 31 | 0.00002160 |
+| nonstream | 2 | 2 | [429] | - | 2.139 | 20 | 31 | 0.00002160 |
+| nonstream | 3 | 1 | - | - | 1.134 | 20 | 31 | 0.00002160 |
+| nonstream | 4 | 1 | - | - | 1.134 | 20 | 31 | 0.00002160 |
+| nonstream | 5 | 1 | - | - | 1.143 | 20 | 31 | 0.00002160 |
+| stream | 1 | 2 | [503] | 1.220 | 2.172 | 20 | 31 | 0.00002160 |
+| stream | 2 | 2 | [503] | 1.217 | 2.169 | 20 | 31 | 0.00002160 |
+| stream | 3 | 1 | - | 0.203 | 1.155 | 20 | 31 | 0.00002160 |
+| stream | 4 | 1 | - | 0.203 | 1.158 | 20 | 31 | 0.00002160 |
+| stream | 5 | 1 | - | 0.203 | 1.154 | 20 | 31 | 0.00002160 |

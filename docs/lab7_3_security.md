@@ -71,18 +71,57 @@ Kết quả kiểm thử tự động (`tests/test_lab7_3.py`, tất cả đều
 | Client không đọc (chậm) | Bị ngắt khi hàng đợi đầy; người gửi nhanh không bị ảnh hưởng |
 | Im lặng quá thời gian chờ | Server gửi `ERR hết thời gian chờ` rồi đóng |
 
-## 3. Bước 4 – Wireshark: trước và sau khi bật TLS – *nhóm tự bắt gói*
-Chuẩn bị: cài Npcap, chọn "Support loopback traffic" (hoặc chạy server và client trên hai máy LAN).
+## 3. Bước 4 – Wireshark: trước và sau khi bật TLS
+**Công cụ:** Wireshark 5.0.0 (`tshark`), Npcap 1.89 có hỗ trợ loopback, interface `\Device\NPF_Loopback`. Bắt gói ngày 09/12/2026.
+Cùng một phiên chat được gửi hai lần, nội dung cố ý chứa "mật khẩu" để dễ so sánh: `NICK an`, `MSG Mat khau phong lab la 123456 - …`, `QUIT`.
+
 | | Trước TLS | Sau TLS |
 |---|---|---|
-| Lệnh server | `python src/lab7_3/chat_tls_server.py --plain --port 9000` | `python src/lab7_3/chat_tls_server.py --port 9443` |
+| Lệnh server | `python src/lab7_3/chat_tls_server.py --plain --host 127.0.0.1 --port 9000` | `python src/lab7_3/chat_tls_server.py --host 127.0.0.1 --port 9443` |
 | Lệnh client | `python src/lab7_3/chat_tls_client.py --plain --host localhost --port 9000` | `python src/lab7_3/chat_tls_client.py --host localhost --ca certs/ca.crt` |
-| Bộ lọc | `tcp.port == 9000` | `tcp.port == 9443 && tls` |
-| Kỳ vọng | *Follow → TCP Stream* đọc rõ `NICK an`, `MSG Xin chào…` | Chỉ thấy `Client Hello` (SNI = `localhost`), `Server Hello`, `Change Cipher Spec`, sau đó là `Application Data`; nội dung chat không đọc được |
+| Lệnh bắt gói | `tshark -i \Device\NPF_Loopback -f "tcp port 9000" -a duration:20 -w docs/lab7_3_plain.pcapng` | `tshark -i \Device\NPF_Loopback -f "tcp port 9443" -a duration:20 -w docs/lab7_3_tls.pcapng` |
+| Tệp | [lab7_3_plain.pcapng](lab7_3_plain.pcapng) (31 gói) | [lab7_3_tls.pcapng](lab7_3_tls.pcapng) (43 gói) |
+| Kết quả | **Đọc được toàn bộ nội dung chat** | **Chỉ thấy bắt tay TLS và `Application Data` đã mã hóa** |
+| Số lần chuỗi `123456` xuất hiện trong byte gói tin | có | **0** |
 
-Gợi ý quan sát thêm: trong TLS 1.3, bản tin `Certificate` đã được mã hóa. Nếu muốn thấy chứng chỉ (CN, issuer) dạng rõ, tạm giới hạn client ở TLS 1.2 để so sánh. Lưu tệp `docs/lab7_3_plain.pcapng` và `docs/lab7_3_tls.pcapng`, đặt ảnh chụp vào `docs/images/`, sau đó bỏ dấu chú thích:
-<!-- ![Trước TLS – đọc được nội dung chat](images/lab7_3_wireshark_plain.png) -->
-<!-- ![Sau TLS – chỉ thấy Application Data](images/lab7_3_wireshark_tls.png) -->
+### 3.1 Trước TLS – Follow TCP Stream (toàn văn: [logs/lab7_3_wireshark_plain.txt](logs/lab7_3_wireshark_plain.txt))
+```text
+Node 0: 127.0.0.1:5791
+Node 1: 127.0.0.1:9000
+WELCOME PLAIN
+NICK an
+OK
+MSG Mat khau phong lab la 123456 - tin nhan KHONG ma hoa
+QUIT
+FROM an: Mat khau phong lab la 123456 - tin nhan KHONG ma hoa
+BYE
+```
+Bất kỳ ai bắt được gói trên đường truyền (cùng Wi-Fi, switch có port mirroring, router trung gian) đều đọc được tên người dùng và nội dung tin nhắn, đồng thời có thể sửa nội dung mà hai bên không biết.
+
+### 3.2 Sau TLS (toàn văn: [logs/lab7_3_wireshark_tls.txt](logs/lab7_3_wireshark_tls.txt))
+```text
+$ tshark -r docs/lab7_3_tls.pcapng -Y tls
+   14  127.0.0.1 → 127.0.0.1  TLSv1.2  561 Client Hello (SNI=localhost)
+   16  127.0.0.1 → 127.0.0.1  TLSv1.3 1452 Server Hello, Change Cipher Spec, Application Data, Application Data, ...
+   18  127.0.0.1 → 127.0.0.1  TLSv1.3  124 Change Cipher Spec, Application Data
+   20  127.0.0.1 → 127.0.0.1  TLSv1.3   74 Application Data
+   ...                                     (toàn bộ các gói còn lại đều là Application Data)
+
+$ tshark -r docs/lab7_3_tls.pcapng -Y tls.handshake.type==1 -T fields -e tls.handshake.extensions_server_name -e tls.handshake.extensions.supported_version
+localhost	0x0304,0x0303        ← SNI = localhost; client đề xuất TLS 1.3 (0x0304) và TLS 1.2 (0x0303)
+```
+Follow TCP Stream của phiên TLS chỉ ra các byte vô nghĩa. Chữ duy nhất đọc được là `localhost` trong Client Hello, vì SNI được gửi dạng rõ.
+
+**Nhận xét:**
+1. Gói `Client Hello` được Wireshark ghi là `TLSv1.2` ở cột Protocol, vì để tương thích ngược, trường phiên bản của bản ghi luôn là 1.2. Phiên bản thật nằm trong phần mở rộng `supported_versions` (0x0304). Từ `Server Hello` trở đi Wireshark ghi `TLSv1.3`, khớp với dòng `WELCOME TLSv1.3` mà client nhận được.
+2. Trong TLS 1.3, ngay sau `Server Hello` thì mọi thứ đều được mã hóa, **kể cả chứng chỉ của server**. Các bản tin `Certificate`, `CertificateVerify`, `Finished` nằm trong 4 bản ghi `Application Data` của gói 16. Muốn thấy chứng chỉ dạng rõ (CN, issuer) thì phải giới hạn client ở TLS 1.2.
+3. TLS không che được **siêu dữ liệu**: địa chỉ IP, cổng, tên máy chủ trong SNI, thời điểm và kích thước gói vẫn quan sát được.
+4. Các stream TCP đầu tiên trong cả hai tệp là những lần client thử kết nối qua IPv6 `::1` (vì `localhost` phân giải ra cả `::1`). Chúng bị từ chối (RST) vì server chỉ nghe ở `127.0.0.1`, nên client tự chuyển sang IPv4. Dữ liệu chat nằm ở stream 5.
+
+### 3.3 Ảnh chụp Wireshark
+<!-- ![Trước TLS – Follow TCP Stream đọc được nội dung chat](images/lab7_3_wireshark_plain.png) -->
+<!-- ![Sau TLS – danh sách gói chỉ có bắt tay TLS và Application Data](images/lab7_3_wireshark_tls.png) -->
+<!-- ![Sau TLS – Follow TCP Stream chỉ có byte mã hóa](images/lab7_3_wireshark_tls_follow.png) -->
 
 ## 4. Bước 5 – Phân tích gợi ý của trợ lý AI khi "sửa lỗi chứng chỉ không hợp lệ" – *nhóm điền*
 Cách làm: chạy client với một CA khác (hoặc bỏ `--ca`) để có lỗi thật, rồi hỏi trợ lý AI, ví dụ:

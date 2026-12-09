@@ -1,0 +1,30 @@
+$ tshark -r docs/lab7_3_plain.pcapng -q -z follow,tcp,ascii,5
+(các stream trước là những lần client thử kết nối qua IPv6 ::1 bị từ chối, vì server chỉ nghe ở 127.0.0.1; client tự chuyển sang 127.0.0.1)
+
+===================================================================
+Follow: tcp,ascii
+Filter: tcp.stream eq 5
+Node 0: 127.0.0.1:5791
+Node 1: 127.0.0.1:9000
+	14
+WELCOME PLAIN
+
+8
+NICK an
+
+	3
+OK
+
+57
+MSG Mat khau phong lab la 123456 - tin nhan KHONG ma hoa
+
+5
+QUIT
+
+	62
+FROM an: Mat khau phong lab la 123456 - tin nhan KHONG ma hoa
+
+	4
+BYE
+
+===================================================================

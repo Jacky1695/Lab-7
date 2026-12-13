@@ -11,11 +11,16 @@ Cổng mặc định nằm trong dải 9000–9999 và đọc được từ tham
 
 ## 1. Cài đặt
 ```powershell
+git clone https://github.com/Jacky1695/Lab-7.git
+cd Lab-7
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env        # điền LLM_API_KEY, bảng giá, ALLOWED_NETS – KHÔNG commit .env
 ```
+Với server giả lập (Lab 7.1), `LLM_API_KEY` điền **chuỗi bất kỳ** (ví dụ `LLM_API_KEY=thu-nghiem`): server giả lập và client cùng đọc khóa từ `.env`. Để trống thì server giả lập báo lỗi và dừng.
+
+Thư mục `certs/` không có trên Git (chứa khóa riêng): mỗi máy tự tạo bằng `gen_certs.ps1` (mục 4) trước khi chạy Lab 7.3. Riêng `pytest` tự tạo chứng chỉ tạm, không cần bước này.
 
 ## 2. Lab 7.1 – Gọi API LLM có truyền luồng và thử lại
 ```powershell

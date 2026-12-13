@@ -242,7 +242,7 @@ httpx.Client(verify=False) / requests.get(url, verify=False)
 ```powershell
 git grep -n -E "CERT_NONE|check_hostname *= *False|_create_unverified_context|verify *= *False" -- src
 ```
-Kết quả: không có dòng nào trong `src/`. Test `test_client_khong_tat_kiem_tra_chung_chi` cũng khẳng định điều này. Mã `CERT_NONE` chỉ xuất hiện có chủ đích trong `tests/test_lab7_3.py::test_goi_y_ai_tat_kiem_tra_bi_server_gia_lua` để minh họa tấn công (mục 4.3).
+Kết quả: không có dòng nào trong `src/`. Test `test_client_khong_tat_kiem_tra_chung_chi` cũng khẳng định điều này. Trong toàn kho, `CERT_NONE` chỉ xuất hiện ở **một chỗ, có chủ đích**: test `tests/test_lab7_3.py::test_goi_y_ai_tat_kiem_tra_bi_server_gia_lua`. Test này chép **đúng nguyên văn** Cách 2 của AI để chứng minh nó để lộ mật khẩu cho server giả (mục 4.3). Nhóm giữ nguyên chuỗi `CERT_NONE` thay vì viết vòng (ví dụ `_create_unverified_context()`), để người chấm thấy rõ đây là đoạn mã tắt kiểm tra; mã này không được dùng trong chương trình chạy thật.
 
 ## 6. Bước 6 – Quét bí mật trong kho mã và lịch sử commit
 ```powershell
@@ -264,3 +264,50 @@ PHÁT HIỆN nghi vấn:
 Ghi chú: ở commit `970c96e`, chính báo cáo này đã trích nguyên văn chuỗi giữ chỗ, nên lần quét sau báo thêm commit đó; từ commit kế tiếp, chuỗi được rút gọn. Mọi phát hiện đều là cùng một chuỗi giả, không có khóa thật.
 
 Không có tệp `.env`, `*.key`, `*.pem`, `*.pfx` nào từng được commit; `certs/` và `.env` nằm trong `.gitignore`.
+
+## 8. Đặc tả giao thức chat (PL.1.2)
+Giao thức kế thừa Bảng 5.2 và Lab 5.1, chạy bên trong kênh TLS (hoặc không mã hóa khi chạy `--plain` để so sánh trên Wireshark).
+
+| Mục | Quy định |
+|---|---|
+| Kênh truyền | TCP, cổng mặc định 9443; đổi được bằng `--port` hoặc biến `CHAT_PORT` (bài đo Wireshark chạy bản `--plain` ở cổng 9000). TLS tối thiểu 1.2, tối đa 1.3 |
+| Ai gửi trước | **Server**: ngay sau bắt tay TLS, server gửi `WELCOME <TLSv1.3 \| TLSv1.2 \| PLAIN>` |
+| Mã hóa ký tự | UTF-8 ở cả hai phía; ký tự BOM ở đầu dòng bị bỏ qua |
+| Định khung | Mỗi thông điệp là **một dòng kết thúc bằng `\n`** (chấp nhận `\r\n`). Dòng tối đa 4096 byte; dài hơn thì server trả `ERR dòng dài quá 4096 byte` rồi đóng phiên |
+| Tên lệnh | Không phân biệt hoa thường; tham số cách nhau một dấu cách |
+| Phòng | Mặc định `lobby`. `MSG` chỉ gửi trong phòng hiện tại; `PM`, `LIST`, `LEFT` không phụ thuộc phòng |
+
+**Lệnh client → server và phản hồi**
+
+| Lệnh | Thành công | Lỗi |
+|---|---|---|
+| `NICK <tên>` | `OK` | `ERR tên không hợp lệ` (rỗng, dài quá 32 ký tự, chứa dấu cách, `,` hoặc `:`), `ERR tên đã tồn tại`, `ERR đã đăng ký tên` |
+| `MSG <nội dung>` | Mọi người trong phòng (kể cả người gửi) nhận `FROM <tên>: <nội dung>` | `ERR cần NICK trước` |
+| `PM <tên> <nội dung>` | Người nhận: `PM <người gửi>: <nội dung>`; người gửi: `OK` | `ERR không có người dùng <tên>` |
+| `LIST` | `USERS <tên1>,<tên2>,...` (sắp xếp theo tên) | `ERR cần NICK trước` |
+| `JOIN <phòng>` | Người gửi: `OK JOIN <phòng>`; người đã ở phòng đó: `JOINED <tên> <phòng>` | `ERR lệnh không hợp lệ` nếu thiếu tên phòng |
+| `QUIT` | `BYE`, server đóng phiên; người khác nhận `LEFT <tên>` | – |
+| Lệnh khác | – | `ERR lệnh không hợp lệ` |
+
+Mọi lệnh trừ `NICK` và `QUIT` đều cần đăng ký tên trước; nếu chưa, server trả `ERR cần NICK trước`.
+
+**Kết thúc phiên và hết thời gian chờ**
+
+| Tình huống | Xử lý của server |
+|---|---|
+| Client gửi `QUIT` | Gửi `BYE`, đóng kết nối, báo `LEFT <tên>` cho người khác |
+| Client ngắt đột ngột (tắt cửa sổ, mất mạng) | Phát hiện khi đọc hoặc ghi lỗi; xóa phiên, báo `LEFT <tên>` |
+| Client im lặng quá 300 giây (`--idle-timeout`) | Gửi `ERR hết thời gian chờ`, đóng kết nối, báo `LEFT` |
+| Client quá chậm (hàng đợi gửi đầy 100 thông điệp) | Ngắt client đó, báo `LEFT` cho người khác; các client còn lại không bị chậm |
+| Quá 100 kết nối đồng thời | Đóng ngay kết nối mới |
+| Phía client | Kết nối có thời gian chờ 10 giây; hết dữ liệu vào (EOF) thì tự gửi `QUIT` |
+
+Một client lỗi không làm dừng server: mỗi phiên chạy trong một tác vụ asyncio riêng, mọi lỗi mạng được bắt và ghi log có thời điểm và địa chỉ client.
+
+## 9. Kiểm tra trước khi nộp (PL.3.7)
+- [x] Wireshark chỉ thấy bản tin TLS, không đọc được nội dung chat (mục 3).
+- [x] Không có dòng mã nào trong `src/` tắt kiểm tra chứng chỉ (mục 5).
+- [x] Chứng chỉ server có subjectAltName; kết nối bằng tên sai bị từ chối (mục 1–2).
+- [x] Có báo cáo phân tích gợi ý của AI (mục 4).
+- [x] Kho mã và lịch sử commit không chứa khóa riêng hay mật khẩu (mục 6–7).
+- [ ] Thử với ít nhất 3 client trên các máy khác nhau trong LAN, có cài CA lên máy client (đang thực hiện).

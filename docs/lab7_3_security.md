@@ -119,13 +119,15 @@ Follow TCP Stream của phiên TLS chỉ ra các byte vô nghĩa. Chữ duy nh�
 4. Các stream TCP đầu tiên trong cả hai tệp là những lần client thử kết nối qua IPv6 `::1` (vì `localhost` phân giải ra cả `::1`). Chúng bị từ chối (RST) vì server chỉ nghe ở `127.0.0.1`, nên client tự chuyển sang IPv4. Dữ liệu chat nằm ở stream 5.
 
 ### 3.3 Ảnh chụp Wireshark
-**Trước TLS: danh sách gói** (bộ lọc `tcp.port==9000 && tcp.len>0`). Ở khung hex của gói 14 đã đọc được `WELCOME PLAIN`.
+Ảnh chụp ngày 13/12/2026 bằng giao diện Wireshark, mở lại đúng 2 tệp `.pcapng` ở trên, nên số gói và số byte khớp với bảng đầu mục 3.
+
+**Trước TLS: danh sách gói** (bộ lọc `tcp.port==9000 && tcp.len>0`, còn 7/31 gói có dữ liệu). Chọn gói 14, mở dòng `Data (14 bytes)`: khung hex tô sáng đúng các byte `WELCOME PLAIN`, đọc được ngay.
 ![Trước TLS – danh sách gói](images/lab7_3_wireshark_plain_list.png)
 
-**Trước TLS: Follow TCP Stream.** Đọc được toàn bộ hội thoại, kể cả "mật khẩu" `123456`. Chữ đỏ là client gửi, chữ xanh là server gửi.
+**Trước TLS: Follow TCP Stream.** Đọc được toàn bộ hội thoại, kể cả "mật khẩu" `123456`. Chữ cam là client gửi (3 gói), chữ xanh là server gửi (4 gói); cả phiên 153 byte, stream 5.
 ![Trước TLS – Follow TCP Stream đọc được nội dung chat](images/lab7_3_wireshark_plain.png)
 
-**Sau TLS: danh sách gói** (bộ lọc `tls`). Có `Client Hello (SNI=localhost)` và `Server Hello`, còn lại toàn bộ là `Application Data`. Trong khung hex của Client Hello, chữ duy nhất đọc được là `localhost`.
+**Sau TLS: danh sách gói** (bộ lọc `tls`, 13/43 gói). Có `Client Hello (SNI=localhost)` và `Server Hello`, còn lại toàn bộ là `Application Data`. Trong Client Hello, chọn trường `Server Name: localhost` (phần mở rộng `server_name`): khung hex tô sáng 9 byte `localhost`, đây là chữ duy nhất đọc được.
 ![Sau TLS – danh sách gói chỉ có bắt tay TLS và Application Data](images/lab7_3_wireshark_tls.png)
 
 **Sau TLS: Follow TCP Stream** (cùng stream 5, 2860 byte). Chỉ có byte đã mã hóa; ngoài `localhost` (SNI) không đọc được gì, chuỗi `123456` không xuất hiện.

@@ -120,22 +120,36 @@ npx -y @modelcontextprotocol/inspector --web --transport http --server-url http:
 Ở kênh này, khung bên phải có thêm tab **Network** (kênh stdio là tab Console), dùng để xem từng yêu cầu HTTP.
 ![Inspector – kết nối kênh Streamable HTTP, gọi ping_host](images/lab7_2_inspector_http.png)
 
-Log phía server cho thấy các yêu cầu HTTP (ảnh chụp cửa sổ PowerShell trong lần chạy ngày 09/12/2026; lần chạy lại ngày 13/12/2026 cho đúng chuỗi yêu cầu như vậy):
-![Log server Streamable HTTP](images/lab7_2_http_server_console.png)
+Log phía server trong lần chụp ảnh trên (toàn văn: [logs/lab7_2_inspector_http_server.log](logs/lab7_2_inspector_http_server.log)):
+```text
+2026-12-13 16:14:53,769 INFO mcp_net ALLOWED_NETS = 127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16
+INFO:     Started server process [21040]
+INFO:     Waiting for application startup.
+2026-12-13 16:14:53,827 INFO mcp.server.streamable_http_manager StreamableHTTP session manager started
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:9002 (Press CTRL+C to quit)
+2026-12-13 16:15:02,073 INFO mcp.server.streamable_http_manager Created new transport with session ID: 8a709517d2124d809bd1385e72f2f9fa
+INFO:     127.0.0.1:9479 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:9479 - "POST /mcp HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:9481 - "GET /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:9479 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:9483 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:9484 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:9485 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:9499 - "POST /mcp HTTP/1.1" 200 OK
+```
 
 ### 5.3 Nhận xét: Inspector dùng chế độ tương thích (LEGACY)
 Inspector thương lượng phiên bản **MCP 2025-11-25**; khung Messages của nó gắn nhãn **LEGACY**. Log server ở trên cho thấy rõ cách làm việc của chế độ cũ:
 | Dòng log server | Ý nghĩa |
 |---|---|
-| `Created new transport with session ID: c2b43cd6…` | Sau `initialize`, server tạo **phiên** và trả về tiêu đề `Mcp-Session-Id` |
+| `Created new transport with session ID: 8a709517…` | Sau `initialize`, server tạo **phiên** và trả về tiêu đề `Mcp-Session-Id` |
 | `POST /mcp 200 OK` (đầu tiên) | Yêu cầu `initialize` |
 | `POST /mcp 202 Accepted` | Thông báo `notifications/initialized`: là notification nên không có phản hồi, server trả 202 |
 | `GET /mcp 200 OK` | Client mở luồng SSE để nhận thông điệp server gửi chủ động |
 | Các `POST /mcp 200 OK` tiếp theo | `tools/list`, `prompts/list`, `resources/templates/list`, `tools/call` |
 
 Nhật ký do nhóm tự ghi ở mục 2–3 dùng đặc tả **2026-07-28**: không có `initialize`, không có `Mcp-Session-Id`, mỗi yêu cầu tự mang phiên bản trong `_meta` và tiêu đề `MCP-Protocol-Version`/`Mcp-Method`/`Mcp-Name`. **Cùng một server phục vụ được cả hai kiểu client.** Đây là ví dụ thực tế về khác biệt giữa thiết kế có trạng thái và phi trạng thái (Câu hỏi tự luận 4).
-
-Lưu ý: hai dòng `GET / 404` và `GET /favicon.ico 404` xuất hiện vì địa chỉ `http://127.0.0.1:9002` từng được mở trực tiếp bằng trình duyệt. Server MCP chỉ có endpoint `/mcp`, nên kết quả 404 là đúng.
 
 ## 6. Kiểm tra trước khi nộp (PL.3.7)
 - [x] Nhật ký JSON-RPC đầy đủ cho cả hai kênh truyền (`logs/lab7_2_stdio.log`, `logs/lab7_2_http.log`).

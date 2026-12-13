@@ -1,0 +1,15 @@
+2026-12-13 16:14:53,769 INFO mcp_net ALLOWED_NETS = 127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16
+INFO:     Started server process [21040]
+INFO:     Waiting for application startup.
+2026-12-13 16:14:53,827 INFO mcp.server.streamable_http_manager StreamableHTTP session manager started
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:9002 (Press CTRL+C to quit)
+2026-12-13 16:15:02,073 INFO mcp.server.streamable_http_manager Created new transport with session ID: 8a709517d2124d809bd1385e72f2f9fa
+INFO:     127.0.0.1:9479 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:9479 - "POST /mcp HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:9481 - "GET /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:9479 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:9483 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:9484 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:9485 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:9499 - "POST /mcp HTTP/1.1" 200 OK

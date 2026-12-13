@@ -94,7 +94,7 @@ Cả hai kênh cho cùng kết quả. Kết quả trả về là `isError: true`
 4. **Giới hạn tài nguyên:** số gói ping tối đa 4, timeout 10 s; `check_port` timeout 2 s.
 
 ## 5. Kiểm thử bằng MCP Inspector (Bước 3–5)
-MCP Inspector v2.18.0, chạy ngày 09/12/2026.
+MCP Inspector v2.19.0, chụp lại ngày 13/12/2026. Ảnh được chụp tự động: một script Playwright điều khiển trình duyệt Edge bấm đúng các bước như người dùng (kết nối, chọn công cụ, nhập tham số, Execute Tool).
 
 ### 5.1 Kênh stdio
 ```powershell
@@ -113,10 +113,14 @@ npx -y @modelcontextprotocol/inspector .venv\Scripts\python.exe src/lab7_2/mcp_n
 ![Inspector – ca chèn lệnh bị từ chối](images/lab7_2_inspector_call_blocked.png)
 
 ### 5.2 Kênh Streamable HTTP
-Server: `python src/lab7_2/mcp_net_server.py --transport streamable-http --port 9002`. Trong Inspector, thêm server `uth-net-tools-http` kiểu **Streamable HTTP**, URL `http://127.0.0.1:9002/mcp`.
+Server: `python src/lab7_2/mcp_net_server.py --transport streamable-http --port 9002`. Inspector kết nối kiểu **Streamable HTTP** tới URL `http://127.0.0.1:9002/mcp`:
+```powershell
+npx -y @modelcontextprotocol/inspector --web --transport http --server-url http://127.0.0.1:9002/mcp
+```
+Ở kênh này, khung bên phải có thêm tab **Network** (kênh stdio là tab Console), dùng để xem từng yêu cầu HTTP.
 ![Inspector – kết nối kênh Streamable HTTP, gọi ping_host](images/lab7_2_inspector_http.png)
 
-Log phía server cho thấy các yêu cầu HTTP:
+Log phía server cho thấy các yêu cầu HTTP (ảnh chụp cửa sổ PowerShell trong lần chạy ngày 09/12/2026; lần chạy lại ngày 13/12/2026 cho đúng chuỗi yêu cầu như vậy):
 ![Log server Streamable HTTP](images/lab7_2_http_server_console.png)
 
 ### 5.3 Nhận xét: Inspector dùng chế độ tương thích (LEGACY)
